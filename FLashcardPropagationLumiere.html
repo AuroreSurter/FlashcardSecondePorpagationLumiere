@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashcards Optique Chap4- Propagation de la lumière</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #F6E7FE;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            border-radius: 10px;
+        }
+
+        .flashcard-front {
+            background-color: #D68FFA;
+            color: white;
+        }
+
+        .flashcard-back {
+            background-color: #8427F5;
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        #answer {
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 22px;
+            line-height: 1.5;
+            margin: 0;
+            padding: 10px;
+        }
+
+        #question img, #answer img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        button {
+            background-color: #4CAF93;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+            border-radius: 5px;
+            flex: 1;
+            max-width: 30%;
+        }
+
+        button:hover {
+            background-color: #27F5C2;
+        }
+
+        .counter {
+            text-align: center;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        .nuclide {
+            display: inline-flex;
+            align-items: center;
+            font-size: 22px;
+        }
+
+        .nuclide-numbers {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-size: 13px;
+            line-height: 1.1;
+            margin-right: 1px;
+        }
+
+        .nuclide-sup {
+            order: 1;
+        }
+
+        .nuclide-sub {
+            order: 2;
+        }
+
+        .frac {
+            display: inline-block;
+            margin-left: 0.1em;
+            margin-right: 0.1em;
+            vertical-align: -64%;
+            text-align: center;
+        }
+
+        .frac > .num, .frac > .den {
+            display: inline-block;
+            padding: 0 0.1em;
+        }
+
+        .frac > .fracbar {
+            display: block;
+            height: 0;
+            margin: 0;
+            border: 0;
+            border-bottom: 0.1em solid;
+            overflow: hidden;
+        }
+
+        .den {
+            vertical-align: top;
+        }
+
+        ul {
+            text-align: left;
+            margin: 0 auto;
+            max-width: 80%;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+		.rsub {
+			font-size: 0.7em;       /* Réduit la taille du texte (70% de la taille normale) */
+			vertical-align: sub;   /* Aligne le texte en indice (comme <sub> en HTML) */
+			line-height: 1;        /* Évite les problèmes d'espacement vertical */
+		}
+		
+    </style>
+</head>
+<body>
+    <div class="flashcard-container">
+        <div class="flashcard">
+            <div class="flashcard-inner" id="flashcardInner">
+                <div class="flashcard-front">
+                    <h2 id="question"></h2>
+                </div>
+                <div class="flashcard-back">
+                    <p id="answer"></p>
+                </div>
+            </div>
+        </div>
+        <div class="counter">
+            <span id="current">1</span> / <span id="total">6</span>
+        </div>
+        <div class="navigation">
+            <button id="prev">Précédent</button>
+            <button id="next">Suivant</button>
+            <button id="flip">Retourner</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Quelle est la vitesse de propagation de la lumière dans le vide ?",
+                answer: "<p> La vitesse de la lumière est égale à 3,00.10 <sup>8</sup> m.s<sup>-1</sup> </p>"
+            },
+            {
+                question: "Qu’arrive-t-il à la lumière lorsqu’elle change brusquement de milieu de propagation ?",
+                answer: "<p> Une partie de la lumière subit un changement de direction dans le nouveau milieu, c’est la réfraction et l’autre partie subit une réflexion.</p>"
+            },
+            {
+                question: "Que peut – on dire de la vitesse de la lumière par rapport aux autres vitesses rencontrées couramment ?",
+                answer: "C’est la vitesse la plus rapide dans l’univers."
+            },
+            {
+                question: "Expliquer la loi de Snell-Descartes et son exploitation graphique.",
+                answer: `<p> • La deuxième loi de Snell-Descartes s'écrit ainsi :</br>
+							<span class="math"> n <span class="rsub">2</span> = <span class="frac">	
+							<span class="num">n<span class="rsub">1</span> × sin(i)</span> 
+							<span class="fracbar">/</span>
+							<span class="den">sin(r)</span> </span> 
+							</span> 
+						</p>
+						<p> • L’exploitation graphique de sin(i) = f(sin(r)) permet d’obtenir une droite dont le coefficient directeur noté 
+						<i>a</i> est égal à :
+							<span class="frac">
+							<span class="num">n<span class="rsub">2</span></span>
+							<span class="fracbar">/</span>
+							<span class="den">n<span class="rsub">1</span></span>
+							</span>
+							, donc n<span class="rsub">2</span> = <i>a</i> × n<span class="rsub">1</span>.
+						</p>`
+            },
+            {
+                question: " Est - ce que la réflexion de la lumière est toujours possible ? Est-ce que c'est la même chose pour la réfraction ?",
+                answer: 'La réflexion de la lumière est toujours possible.</br> La réfraction n’est pas toujours possible.</br> <i> Par exemple, Si la lumière passe d’un milieu plus réfringent (comme l’eau ou le verre) vers un milieu moins réfringent (comme l’air),elle peut subir une réflexion totale. Dans ce cas, elle est entièrement réfléchie à l’intérieur. C’est ce qui se produit dans les fibres optiques.</i>'
+            },
+            {
+                question: " <p> Que peut-on dire des 2 angles? </br> Pourquoi ? Que représente N ? <img src='reflexionVoc.png' alt='Schéma d'une réflexion'></p>",
+                answer: "<p> Les deux angles sont égaux, d’après la loipremière loi de Snell Descartes sur la réflexion. N représente la Normale, c'est-à-dire la perpendiculaire à la surface de séparation entre les 2 milieux.</p>"
+            }
+        ];
+
+        let currentIndex = 0;
+        const flashcardInner = document.getElementById('flashcardInner');
+        const questionElement = document.getElementById('question');
+        const answerElement = document.getElementById('answer');
+        const currentElement = document.getElementById('current');
+        const totalElement = document.getElementById('total');
+
+        totalElement.textContent = questions.length;
+
+        function updateFlashcard() {
+            questionElement.innerHTML = questions[currentIndex].question;
+            answerElement.innerHTML = questions[currentIndex].answer;
+            currentElement.textContent = currentIndex + 1;
+            flashcardInner.style.transform = 'rotateY(0deg)';
+        }
+
+        function flipCard() {
+            const isFlipped = flashcardInner.style.transform === 'rotateY(180deg)';
+            flashcardInner.style.transform = isFlipped ? 'rotateY(0deg)' : 'rotateY(180deg)';
+        }
+
+        document.getElementById('next').addEventListener('click', () => {
+            currentIndex = (currentIndex + 1) % questions.length;
+            updateFlashcard();
+        });
+
+        document.getElementById('prev').addEventListener('click', () => {
+            currentIndex = (currentIndex - 1 + questions.length) % questions.length;
+            updateFlashcard();
+        });
+
+        document.getElementById('flip').addEventListener('click', flipCard);
+        flashcardInner.addEventListener('click', flipCard);
+
+        updateFlashcard();
+    </script>
+</body>
+</html>
